@@ -22,6 +22,13 @@ export interface GameState {
   gameConfig: GameConfig;
 }
 
+export interface SavedGame {
+  id: string;
+  timestamp: number;
+  gameState: GameState;
+  gameName?: string;
+}
+
 export interface AIStrategy {
   name: string;
   description: string;

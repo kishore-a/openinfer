@@ -271,7 +271,7 @@ h1 {
   flex-wrap: wrap;
 }
 
-.new-game-btn, .reset-scores-btn {
+.new-game-btn, .reset-scores-btn, .save-load-btn {
   padding: 12px 24px;
   border: none;
   border-radius: 8px;
@@ -305,6 +305,18 @@ h1 {
   background: rgba(255, 255, 255, 0.2);
   border-color: rgba(255, 255, 255, 0.4);
   transform: translateY(-2px);
+}
+
+.save-load-btn {
+  background: linear-gradient(45deg, #10b981, #059669);
+  color: white;
+  min-width: 120px;
+}
+
+.save-load-btn:hover {
+  background: linear-gradient(45deg, #059669, #047857);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
 }
 
 .error-message {

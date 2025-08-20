@@ -4,6 +4,8 @@ import { GameState, AIDifficulty } from './types';
 import { checkWinner, isValidMove, createEmptyBoard } from './gameLogic';
 import { makeAIMove, ollamaService } from './aiService';
 import { AIStrategyFactory } from './aiStrategies';
+import { SaveGameModal } from './SaveGameModal';
+import { GamePersistenceService } from './gamePersistence';
 
 function App() {
   const [gameState, setGameState] = useState<GameState>({
@@ -27,6 +29,7 @@ function App() {
   const [isAIThinking, setIsAIThinking] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'unknown' | 'connected' | 'disconnected'>('unknown');
   const [error, setError] = useState<string | null>(null);
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
 
   const makeMove = useCallback(async (index: number) => {
     try {
@@ -195,6 +198,33 @@ function App() {
     }
   }, []);
 
+  const handleSaveGame = useCallback(async (gameName?: string): Promise<boolean> => {
+    try {
+      const success = await GamePersistenceService.saveGame(gameState, gameName);
+      if (success) {
+        setError(null);
+      } else {
+        setError('Failed to save game. Please try again.');
+      }
+      return success;
+    } catch (error) {
+      console.error('Error saving game:', error);
+      setError('Error saving game. Please try again.');
+      return false;
+    }
+  }, [gameState]);
+
+  const handleLoadGame = useCallback((loadedGameState: GameState) => {
+    try {
+      setGameState(loadedGameState);
+      setError(null);
+      setIsAIThinking(false);
+    } catch (error) {
+      console.error('Error loading game:', error);
+      setError('Failed to load game. Please try again.');
+    }
+  }, []);
+
   const dismissError = useCallback(() => {
     setError(null);
   }, []);
@@ -338,8 +368,23 @@ function App() {
           <button className="reset-scores-btn" onClick={resetScores}>
             Reset Scores
           </button>
+          <button 
+            className="save-load-btn" 
+            onClick={() => setIsSaveModalOpen(true)}
+            title="Save or load games"
+          >
+            💾 Save/Load
+          </button>
         </div>
       </div>
+
+      <SaveGameModal
+        isOpen={isSaveModalOpen}
+        onClose={() => setIsSaveModalOpen(false)}
+        onSave={handleSaveGame}
+        onLoad={handleLoadGame}
+        currentGameState={gameState}
+      />
     </div>
   );
 }
