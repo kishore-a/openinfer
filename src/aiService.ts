@@ -1,7 +1,6 @@
 import { Board, AIResponse, OllamaError, AIDifficulty } from './types';
 import { getBoardString, parseAIMove, getRandomMove } from './gameLogic';
 import { AIStrategyFactory } from './aiStrategies';
-import { huggingFaceService } from './huggingFaceService';
 
 /**
  * Get the appropriate API URL based on environment
@@ -225,16 +224,6 @@ export async function makeAIMove(
   if (!board || !Array.isArray(board) || board.length !== boardSize * boardSize) {
     console.error('Invalid board provided to makeAIMove');
     return -1;
-  }
-
-  // For hard difficulty, try Hugging Face first if available
-  if (difficulty === 'hard') {
-    const hfMove = await huggingFaceService.getAIMove(board, boardSize);
-    if (hfMove !== -1) {
-      console.log(`AI (Hugging Face + ${difficulty}) chose position:`, hfMove);
-      return hfMove;
-    }
-    console.log('Hugging Face unavailable, trying Ollama...');
   }
 
   // Try Ollama if available and enabled
