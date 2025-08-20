@@ -76,7 +76,7 @@ function App() {
       
       if (aiMove !== -1) {
         await makeMove(aiMove);
-        setConnectionStatus('connected');
+        // Don't update connection status during gameplay
       } else {
         console.warn('AI could not make a move');
         setError('AI is unable to make a move');
@@ -232,7 +232,18 @@ function App() {
         {connectionStatus !== 'unknown' && (
           <div className={`connection-status ${connectionStatus}`}>
             <span className="status-dot"></span>
-            {connectionStatus === 'connected' ? 'AI Connected' : 'AI Offline (Using Random Moves)'}
+            {connectionStatus === 'connected' ? 'AI Connected' : 'AI Offline (Using Local AI)'}
+            <button 
+              className="test-connection-btn" 
+              onClick={async () => {
+                setConnectionStatus('unknown');
+                const isConnected = await ollamaService.testConnection();
+                setConnectionStatus(isConnected ? 'connected' : 'disconnected');
+              }}
+              title="Test AI connection"
+            >
+              🔄
+            </button>
           </div>
         )}
 
