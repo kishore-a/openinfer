@@ -1,6 +1,7 @@
 import { Board, AIResponse, OllamaError, AIDifficulty } from './types';
 import { getBoardString, parseAIMove, getRandomMove } from './gameLogic';
 import { AIStrategyFactory } from './aiStrategies';
+import { huggingFaceService } from './huggingFaceService';
 
 /**
  * Get the appropriate API URL based on environment
@@ -16,7 +17,7 @@ const getApiUrl = (): string => {
   // Check if we're in production (deployed to Amplify)
   if (process.env.NODE_ENV === 'production') {
     // Default production URL - replace with your actual EC2 domain
-    const productionUrl = envUrl || 'https://your-ec2-domain.com';
+    const productionUrl = envUrl || 'http://localhost/api';
     console.log('Using production LLM API URL:', productionUrl);
     return productionUrl;
   }
@@ -34,7 +35,7 @@ export class OllamaService {
   constructor(
     baseUrl: string = 'http://localhost:11434',
     model: string = 'qwen3:8b',
-    timeout: number = 10000
+    timeout: number = 120000  // Increased to 2 minutes
   ) {
     this.baseUrl = baseUrl;
     this.model = model;
@@ -226,7 +227,17 @@ export async function makeAIMove(
     return -1;
   }
 
-  // For hard difficulty, try Ollama first if available and enabled
+  // For hard difficulty, try Hugging Face first if available
+  if (difficulty === 'hard') {
+    const hfMove = await huggingFaceService.getAIMove(board, boardSize);
+    if (hfMove !== -1) {
+      console.log(`AI (Hugging Face + ${difficulty}) chose position:`, hfMove);
+      return hfMove;
+    }
+    console.log('Hugging Face unavailable, trying Ollama...');
+  }
+
+  // Try Ollama if available and enabled
   if (difficulty === 'hard' && useOllama) {
     const ollamaMove = await defaultOllamaService.getAIMove(board, boardSize);
     if (ollamaMove !== -1) {

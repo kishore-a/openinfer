@@ -3,6 +3,7 @@ import './App.css';
 import { GameState, AIDifficulty } from './types';
 import { checkWinner, isValidMove, createEmptyBoard } from './gameLogic';
 import { makeAIMove, ollamaService } from './aiService';
+import { huggingFaceService } from './huggingFaceService';
 import { AIStrategyFactory } from './aiStrategies';
 
 function App() {
@@ -99,26 +100,34 @@ function App() {
     }
   }, [gameState.currentPlayer, gameState.winner, handleAIMove, isAIThinking]);
 
-  // Check Ollama connection on component mount
+  // Check AI connections on component mount
   useEffect(() => {
-    const checkConnection = async () => {
+    const checkConnections = async () => {
       try {
-        const isConnected = await ollamaService.testConnection();
-        setConnectionStatus(isConnected ? 'connected' : 'disconnected');
+        // Try Hugging Face first
+        const hfConnected = await huggingFaceService.testConnection();
+        if (hfConnected) {
+          setConnectionStatus('connected');
+          return;
+        }
         
-        if (isConnected) {
+        // Fallback to Ollama
+        const ollamaConnected = await ollamaService.testConnection();
+        setConnectionStatus(ollamaConnected ? 'connected' : 'disconnected');
+        
+        if (ollamaConnected) {
           const modelAvailable = await ollamaService.isModelAvailable();
           if (!modelAvailable) {
             setError('Model "qwen3:8b" not found. Please ensure it is installed.');
           }
         }
       } catch (error) {
-        console.error('Error checking Ollama connection:', error);
+        console.error('Error checking AI connections:', error);
         setConnectionStatus('disconnected');
       }
     };
 
-    checkConnection();
+    checkConnections();
   }, []);
 
   const changeBoardSize = useCallback((newSize: number) => {
@@ -237,8 +246,15 @@ function App() {
               className="test-connection-btn" 
               onClick={async () => {
                 setConnectionStatus('unknown');
-                const isConnected = await ollamaService.testConnection();
-                setConnectionStatus(isConnected ? 'connected' : 'disconnected');
+                // Try Hugging Face first
+                const hfConnected = await huggingFaceService.testConnection();
+                if (hfConnected) {
+                  setConnectionStatus('connected');
+                  return;
+                }
+                // Fallback to Ollama
+                const ollamaConnected = await ollamaService.testConnection();
+                setConnectionStatus(ollamaConnected ? 'connected' : 'disconnected');
               }}
               title="Test AI connection"
             >
