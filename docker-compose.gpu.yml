@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # Ollama service with GPU support
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_ORIGINS=*
+      - OLLAMA_GPU_MEMORY=12GB
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # React app service
+  react-app:
+    build: .
+    container_name: openinfer-app
+    ports:
+      - "80:80"
+    depends_on:
+      - ollama
+    restart: unless-stopped
+    environment:
+      - REACT_APP_LLM_API_URL=http://localhost/api
+    networks:
+      - app-network
+
+volumes:
+  ollama_data:
+
+networks:
+  app-network:
+    driver: bridge

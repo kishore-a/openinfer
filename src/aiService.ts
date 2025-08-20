@@ -17,7 +17,7 @@ const getApiUrl = (): string => {
   // Check if we're in production (deployed to Amplify)
   if (process.env.NODE_ENV === 'production') {
     // Default production URL - replace with your actual EC2 domain
-    const productionUrl = envUrl || 'http://localhost/api';
+    const productionUrl = envUrl || 'https://openinfer.click';
     console.log('Using production LLM API URL:', productionUrl);
     return productionUrl;
   }

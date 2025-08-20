@@ -25,15 +25,18 @@ if ! command -v docker-compose &> /dev/null; then
     sudo chmod +x /usr/local/bin/docker-compose
 fi
 
-# Install NVIDIA Docker runtime (for GPU support)
+# Check for GPU and install NVIDIA Docker runtime if available
 if command -v nvidia-smi &> /dev/null; then
-    echo "🎮 Installing NVIDIA Docker runtime..."
+    echo "🎮 GPU detected, installing NVIDIA Docker runtime..."
     distribution=$(. /etc/os-release;echo $ID$VERSION_ID)
     curl -s -L https://nvidia.github.io/nvidia-docker/gpgkey | sudo apt-key add -
     curl -s -L https://nvidia.github.io/nvidia-docker/$distribution/nvidia-docker.list | sudo tee /etc/apt/sources.list.d/nvidia-docker.list
     sudo apt update
     sudo apt install -y nvidia-docker2
     sudo systemctl restart docker
+    echo "✅ NVIDIA Docker runtime installed"
+else
+    echo "⚠️  No GPU detected, will run in CPU mode"
 fi
 
 # Create app directory

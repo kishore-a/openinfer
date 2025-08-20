@@ -13,13 +13,14 @@ services:
       - OLLAMA_HOST=0.0.0.0:11434
       - OLLAMA_ORIGINS=*
     restart: unless-stopped
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
+    # GPU support - uncomment if you have NVIDIA drivers properly installed
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
 
   # React app service
   react-app:
